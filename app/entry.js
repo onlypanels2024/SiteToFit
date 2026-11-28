@@ -893,7 +893,6 @@ Thank you!`;i.ui.qinvBlob=a?{blob:a,name:`Invoice ${t.no}.pdf`}:null;let o=a&&na
     <p class="note">Your assistant\u2019s link is added to the end of the text automatically, so the caller taps once and carries on there. Maltese phone numbers cannot receive text replies \u2014 that is how Malta\u2019s numbers work, not something we can change \u2014 so the link is what keeps the conversation going.</p>
     ${E("cl-text","When you\u2019re open",qe("cl-text",t("text"),'rows="3" maxlength="320" data-on="callf" data-k="text"'))}
     ${E("cl-after","Outside your hours",qe("cl-after",t("afterHoursText"),'rows="3" maxlength="320" data-on="callf" data-k="afterHoursText"'))}
-    <label class="check"><input type="checkbox" id="cl-wa" data-act="call-wa" ${s?"checked":""}> Send it on WhatsApp instead of SMS, when the number is on WhatsApp</label>
     <label class="check"><input type="checkbox" id="cl-alert" data-on="callf" data-k="officeAlert" ${e.officeAlert??pa("officeAlert")?"checked":""}> Tell the office straight away when a call is missed</label>
 
     <b>What the assistant knows</b>
