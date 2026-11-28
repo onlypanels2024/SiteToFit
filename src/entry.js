@@ -6714,8 +6714,8 @@ Prices include VAT and installation. Measurements are confirmed at the site visi
       active: !0,
       forwardTo: "7900 1122",
       ringSeconds: 20,
-      text: "Sorry we missed your call \u2014 we were on a job. What can we help you with? Reply here and we\u2019ll sort it.",
-      afterHoursText: "Sorry we missed your call, we\u2019re closed right now. Tell us what you need and we\u2019ll come back to you first thing.",
+      text: "Sorry we missed your call \u2014 we were on a job. Tell us what you need here and we\u2019ll sort it:",
+      afterHoursText: "Sorry we missed your call, we\u2019re closed right now. Tell us what you need here and we\u2019ll come back to you first thing:",
       byWhatsApp: !1,
       officeAlert: !0,
     }),
@@ -6733,7 +6733,7 @@ Prices include VAT and installation. Measurements are confirmed at the site visi
       messages: [
         {
           role: "assistant",
-          text: "Sorry we missed your call \u2014 we were on a job. What can we help you with? Reply here and we\u2019ll sort it.",
+          text: "Sorry we missed your call \u2014 we were on a job. Tell us what you need here and we\u2019ll sort it: https://siteto.fit/ask/?c=2170f5ce603b1332",
           at: it(0) - 54e5,
         },
         { role: "user", text: "Hi, I need my kitchen worktop changed. How much more or less?", at: it(0) - 534e4 },
@@ -6760,7 +6760,7 @@ Prices include VAT and installation. Measurements are confirmed at the site visi
       messages: [
         {
           role: "assistant",
-          text: "Sorry we missed your call \u2014 we were on a job. What can we help you with? Reply here and we\u2019ll sort it.",
+          text: "Sorry we missed your call \u2014 we were on a job. Tell us what you need here and we\u2019ll sort it: https://siteto.fit/ask/?c=2170f5ce603b1332",
           at: it(0) - 9e5,
         },
       ],
@@ -14536,8 +14536,8 @@ var qs = () => n.data.callSettings || {},
     active: !1,
     forwardTo: "",
     ringSeconds: 20,
-    text: "Sorry we missed your call \u2014 we were on a job. What can we help you with? Reply here and we\u2019ll sort it.",
-    afterHoursText: "Sorry we missed your call, we\u2019re closed right now. Tell us what you need and we\u2019ll come back to you first thing.",
+    text: "Sorry we missed your call \u2014 we were on a job. Tell us what you need here and we\u2019ll sort it:",
+    afterHoursText: "Sorry we missed your call, we\u2019re closed right now. Tell us what you need here and we\u2019ll come back to you first thing:",
     byWhatsApp: !1,
     officeAlert: !0,
   },
@@ -14609,6 +14609,7 @@ function Si() {
     <p class="note">Your own number never changes. Calls to the SiteToFit number ring your phone exactly as they do now.</p>
 
     <b>The text that goes out</b>
+    <p class="note">Your assistant\u2019s link is added to the end of the text automatically, so the caller taps once and carries on there. Maltese phone numbers cannot receive text replies \u2014 that is how Malta\u2019s numbers work, not something we can change \u2014 so the link is what keeps the conversation going.</p>
     ${q("cl-text", "When you\u2019re open", Tt("cl-text", e("text"), 'rows="3" maxlength="320" data-on="callf" data-k="text"'))}
     ${q("cl-after", "Outside your hours", Tt("cl-after", e("afterHoursText"), 'rows="3" maxlength="320" data-on="callf" data-k="afterHoursText"'))}
     <label class="check"><input type="checkbox" id="cl-wa" data-act="call-wa" ${s ? "checked" : ""}> Send it on WhatsApp instead of SMS, when the number is on WhatsApp</label>

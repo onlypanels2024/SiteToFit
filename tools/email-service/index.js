@@ -321,7 +321,9 @@ exports.askChat = onCall({ region: 'europe-west1', secrets: [ANTHROPIC_KEY], tim
   if (!linkSnap.exists || linkSnap.data().active === false) throw new HttpsError('not-found', 'This link isn’t working any more.');
   const { cid } = linkSnap.data();
   const comp = (await db.doc(`companies/${cid}`).get()).data() || {};
-  if (!comp.features || !comp.features.aiask) throw new HttpsError('failed-precondition', 'This assistant is switched off.');
+  const f = comp.features || {};
+  // The page is also where a missed call's text sends people, so the calls pack counts too.
+  if (!f.aiask && !f.aicall) throw new HttpsError('failed-precondition', 'This assistant is switched off.');
   const set = (await db.doc(`companies/${cid}/askSettings/main`).get()).data() || {};
 
   const msgs = shapeMessages(messages);
@@ -770,6 +772,24 @@ const openNow = (hours) => {
   return d >= 1 && d <= 5 && h >= from && h < to;
 };
 
+// Maltese numbers cannot receive a text reply — that is how Malta's numbering works — so the text-back
+// carries a link to the company's own assistant page instead, and the conversation carries on there. Every
+// company with a phone pack gets a link whether or not they bought the "Ask us" pack.
+async function askLinkFor(cid) {
+  const db = admin.firestore();
+  const found = await db.collection('askLinks').where('cid', '==', cid).where('active', '==', true).limit(1).get();
+  if (!found.empty) return `${SITE}/ask/?c=${found.docs[0].id}`;
+  const comp = (await db.doc(`companies/${cid}`).get()).data() || {};
+  const set = (await db.doc(`companies/${cid}/askSettings/main`).get()).data() || {};
+  const token = crypto.randomBytes(24).toString('hex');
+  await db.doc(`askLinks/${token}`).set({
+    cid, active: true, createdAt: Date.now(),
+    co: { name: comp.name || '', logoUrl: comp.logoUrl || '', brand: comp.brand || '', phone: (comp.contact || {}).phone || '', whatsapp: (comp.contact || {}).whatsapp || '' },
+    bot: { tagline: set.tagline || '', greeting: set.greeting || '', starters: Array.isArray(set.starters) ? set.starters.slice(0, 4) : [] },
+  });
+  return `${SITE}/ask/?c=${token}`;
+}
+
 // A call comes in: ring the company's own phone first. Nothing is sent yet.
 exports.callIn = onRequest({ region: 'europe-west1', secrets: [TWILIO_TOKEN], cors: false }, async (req, res) => {
   try {
@@ -813,8 +833,10 @@ exports.callDone = onRequest({ region: 'europe-west1', secrets: [TWILIO_SID, TWI
     if (chat && Date.now() - (chat.textedAt || 0) < 10 * 60 * 1000) return twiml(res, '');
 
     const know = (await db.doc(`companies/${comp.id}/askSettings/main`).get()).data() || {};
-    const text = clean(openNow(know.hours) ? set.text : (set.afterHoursText || set.text), 320)
-      || 'Sorry we missed your call. What can we help you with?';
+    let text = clean(openNow(know.hours) ? set.text : (set.afterHoursText || set.text), 320)
+      || 'Sorry we missed your call. Tell us what you need here:';
+    try { const link = await askLinkFor(comp.id); if (link && !text.includes('/ask/')) text = text.replace(/\s*$/, '') + ' ' + link; }
+    catch (e) { console.error('ask link for text', e); }
     await sendText(comp, set, caller, text);
     await ref.set({
       cid: comp.id, phone: caller, at: (chat && chat.at) || Date.now(), textedAt: Date.now(), replied: !!(chat && chat.replied),
@@ -981,7 +1003,9 @@ exports.voiceEnd = onRequest({ region: 'europe-west1', secrets: [TWILIO_SID, TWI
 
     const gotNothing = !chat.leadId && !chat.visitId;
     if (gotNothing && found.textLive && chat.phone) {
-      const text = clean(set.text, 320) || 'Sorry we couldn’t help you properly just now. What can we do for you? Reply here.';
+      let text = clean(set.text, 320) || 'Sorry we couldn’t help you properly just now. Tell us what you need here:';
+      try { const link = await askLinkFor(comp.id); if (link && !text.includes('/ask/')) text = text.replace(/\s*$/, '') + ' ' + link; }
+      catch (e) { console.error('ask link for text', e); }
       await sendText(comp, set, chat.phone, text);
       await ref.update({ textedAt: Date.now(), messages: [...(chat.messages || []), { role: 'assistant', text, at: Date.now() }].slice(-40) });
     }
